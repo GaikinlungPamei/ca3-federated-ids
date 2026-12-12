@@ -1,0 +1,24 @@
+# Core deps. Verified together on 2026-10-13 (laptop venv, Python 3.14.7, torch 2.14.1+cpu):
+#   numpy 2.5.4, pandas 3.0.6, scipy 1.18.1, scikit-learn 1.9.1, torch_geometric 2.8.1, flwr 1.39.0
+# Colab ships torch + CUDA preinstalled: do NOT reinstall torch there.
+# Laptop / clean machine only:  pip install torch   (then this file)
+numpy>=1.26,<3
+pandas>=2.1
+pyarrow>=15
+scikit-learn>=1.4
+scipy>=1.11
+pyyaml>=6
+tqdm
+matplotlib>=3.8
+pytest>=8
+torch_geometric==2.8.1        # pure Python; GATv2Conv needs no pyg_lib/torch_scatter extensions
+flwr==1.39.0                  # adapter only. Needs Python >= 3.11. Simulation extra (Ray) is
+                              # installed in the Flower notebook only: pip install "flwr[simulation]==1.39.0"
+# Optional extras: DP accounting, tree baseline, demo and API
+dp-accounting>=0.6,<0.7     # RDP accountant for the DP study (verified 0.6.x on 2026-10-14)
+lightgbm>=4.5               # tree baseline (4.7.0 verified)
+streamlit>=1.40              # offline demo (1.66.0 verified)
+fastapi>=0.110               # API (0.138.2 verified)
+uvicorn>=0.29                # API server (0.49.0 verified)
+httpx>=0.27                  # FastAPI TestClient in tests/test_serve.py (0.28.1 verified)
+# Not needed here: sdv, shap (the modules that would use them are unfinished stubs)

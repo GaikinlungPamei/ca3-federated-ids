@@ -1,0 +1,16 @@
+# Development defaults, sized for a free Colab session. The journal runs take their settings from configs/final/.
+seed: 42
+dataset: edge_iiotset        # edge_iiotset | ton_iot | ciciot2023
+max_rows: 300000             # stratified subset cap for development
+fl:
+  num_clients: 10
+  rounds: 15
+  partition: dirichlet
+  alpha_dir: 0.5
+  aggregator: fedavg_n       # fedavg_n | fedavg_equal | fedprox | ca3
+  client_resources: {num_cpus: 1, num_gpus: 0.1}
+train:
+  local_epochs: 1
+  lr: 0.001
+  batch_size: 512
+checkpoint_every: 1          # rounds: a Colab disconnect loses at most one round

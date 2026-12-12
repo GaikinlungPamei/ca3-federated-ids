@@ -1,0 +1,104 @@
+{
+ "raw_rows": 211043,
+ "raw_class_counts": {
+  "normal": 50000,
+  "backdoor": 20000,
+  "ddos": 20000,
+  "dos": 20000,
+  "injection": 20000,
+  "password": 20000,
+  "ransomware": 20000,
+  "scanning": 20000,
+  "xss": 20000,
+  "mitm": 1043
+ },
+ "after_drop_classes": 211043,
+ "dropped_classes": [],
+ "after_exact_dedup": 190474,
+ "clean_class_counts": {
+  "normal": 42040,
+  "scanning": 20000,
+  "ddos": 19993,
+  "injection": 19964,
+  "password": 19861,
+  "dos": 18992,
+  "backdoor": 18711,
+  "xss": 15137,
+  "ransomware": 14735,
+  "mitm": 1041
+ },
+ "seen_vector_share": {
+  "val": 0.2186,
+  "test": 0.2236
+ },
+ "split_seed": 0,
+ "n_features": 115,
+ "split_rows": [
+  133327,
+  28575,
+  28572
+ ],
+ "split_class_counts": {
+  "train": {
+   "normal": 29428,
+   "backdoor": 13097,
+   "ddos": 13995,
+   "dos": 13294,
+   "injection": 13974,
+   "password": 13902,
+   "ransomware": 10314,
+   "scanning": 14000,
+   "xss": 10595,
+   "mitm": 728
+  },
+  "val": {
+   "normal": 6306,
+   "backdoor": 2807,
+   "ddos": 2999,
+   "dos": 2849,
+   "injection": 2995,
+   "password": 2980,
+   "ransomware": 2211,
+   "scanning": 3000,
+   "xss": 2271,
+   "mitm": 157
+  },
+  "test": {
+   "normal": 6306,
+   "backdoor": 2807,
+   "ddos": 2999,
+   "dos": 2849,
+   "injection": 2995,
+   "password": 2979,
+   "ransomware": 2210,
+   "scanning": 3000,
+   "xss": 2271,
+   "mitm": 156
+  }
+ },
+ "dropped_constant": [],
+ "dropped_high_cardinality": {},
+ "cat_cols": [
+  "proto",
+  "service",
+  "conn_state",
+  "dns_AA",
+  "dns_RD",
+  "dns_RA",
+  "dns_rejected",
+  "ssl_version",
+  "ssl_cipher",
+  "ssl_resumed",
+  "ssl_established",
+  "http_trans_depth",
+  "http_method",
+  "http_version",
+  "http_orig_mime_types",
+  "http_resp_mime_types",
+  "weird_notice"
+ ],
+ "text_len_cols": [],
+ "secs": 8.5,
+ "source_file": "train_test_network.csv",
+ "cap_per_class": null
+}

@@ -1,0 +1,43 @@
+# Datasets, prepared data, checkpoints and trained models are never committed.
+# The leading slash matters: src/data/ and src/models/ are code and must stay tracked.
+/data/
+/checkpoints/
+/models/
+*.pt
+*.pth
+*.parquet
+*.npz
+*.joblib
+*.csv.gz
+
+# Outputs of the paper scripts (rebuilt with the commands in README.md)
+paper/numbers.tex
+paper/numbers2.tex
+paper/tables/
+paper/figures/
+
+# Run logs printed to the console
+*.log
+
+# Secrets and local settings
+.env
+.env.*
+*.key
+*.pem
+
+# Python and tooling
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Editors, tools and OS files
+.vscode/
+.idea/
+.claude/
+.superpowers/
+.DS_Store
+Thumbs.db
+desktop.ini

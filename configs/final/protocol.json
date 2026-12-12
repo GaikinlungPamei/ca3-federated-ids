@@ -1,0 +1,200 @@
+{
+ "frozen": "2026-10-15",
+ "decision": "D8 (PROVISIONAL until owner confirms)",
+ "seeds": [
+  300,
+  301,
+  302,
+  303,
+  304,
+  305
+ ],
+ "extra_seeds_if_time": [
+  306,
+  307,
+  308,
+  309
+ ],
+ "model": "gat_res",
+ "rounds": 20,
+ "n_clients": 10,
+ "attack_frac": 0.2,
+ "fedprox_mu": 0.001,
+ "methods": {
+  "fedavg_n": {},
+  "fedprox": {
+   "method": "fedavg_n",
+   "mu": 0.001
+  },
+  "normclip": {},
+  "median": {},
+  "trimmed": {},
+  "multikrum": {},
+  "ca3_robust": {
+   "hp": {
+    "alpha": 0.0,
+    "beta": 1.0,
+    "gamma": 1.0,
+    "tau": 2.0,
+    "w_max": 0.3
+   }
+  },
+  "ca3_v4": {
+   "hp": {
+    "alpha": 0.0,
+    "beta": 1.0,
+    "gamma": 0.5,
+    "tau": 2.0,
+    "w_max": 0.3
+   }
+  },
+  "ca3_ctx": {
+   "hp": {
+    "alpha": 0.0,
+    "beta": 1.0,
+    "gamma": 0.5,
+    "tau": 2.0,
+    "w_max": 0.3,
+    "rho": 1.0,
+    "smooth": 1.0
+   }
+  }
+ },
+ "main_settings": {
+  "ton_iot|a=0.1": {
+   "dataset": "ton_iot",
+   "alpha_dir": 0.1
+  },
+  "ton_iot|a=0.5": {
+   "dataset": "ton_iot",
+   "alpha_dir": 0.5
+  },
+  "ton_iot|natural": {
+   "dataset": "ton_iot",
+   "partition": "natural"
+  },
+  "edge_iiotset|a=0.1": {
+   "dataset": "edge_iiotset",
+   "alpha_dir": 0.1
+  },
+  "edge_iiotset|a=0.5": {
+   "dataset": "edge_iiotset",
+   "alpha_dir": 0.5
+  }
+ },
+ "robust_settings": {
+  "ton_iot|a=0.5": {
+   "dataset": "ton_iot",
+   "alpha_dir": 0.5
+  },
+  "edge_iiotset|a=0.5": {
+   "dataset": "edge_iiotset",
+   "alpha_dir": 0.5
+  }
+ },
+ "attacks": [
+  "scale",
+  "sign_flip",
+  "labelflip",
+  "lie_n"
+ ],
+ "ablation_settings": {
+  "ton_iot|natural|clean": {
+   "dataset": "ton_iot",
+   "partition": "natural"
+  },
+  "edge_iiotset|a=0.1|clean": {
+   "dataset": "edge_iiotset",
+   "alpha_dir": 0.1
+  },
+  "ton_iot|a=0.5|scale": {
+   "dataset": "ton_iot",
+   "alpha_dir": 0.5,
+   "attack": "scale"
+  }
+ },
+ "ablation_variants": {
+  "v4": {
+   "method": "ca3_v4",
+   "hp": {
+    "alpha": 0.0,
+    "beta": 1.0,
+    "gamma": 0.5,
+    "tau": 2.0,
+    "w_max": 0.3
+   }
+  },
+  "noQ": {
+   "method": "ca3_v4",
+   "hp": {
+    "alpha": 0.0,
+    "beta": 0.0,
+    "gamma": 0.5,
+    "tau": 2.0,
+    "w_max": 0.3
+   }
+  },
+  "withT": {
+   "method": "ca3_v4",
+   "hp": {
+    "alpha": 0.5,
+    "beta": 1.0,
+    "gamma": 0.5,
+    "tau": 2.0,
+    "w_max": 0.3
+   }
+  },
+  "noV": {
+   "method": "ca3_v4",
+   "hp": {
+    "alpha": 0.0,
+    "beta": 1.0,
+    "gamma": 0.0,
+    "tau": 2.0,
+    "w_max": 0.3
+   }
+  },
+  "noclip": {
+   "method": "ca3_robust",
+   "hp": {
+    "alpha": 0.0,
+    "beta": 1.0,
+    "gamma": 0.5,
+    "tau": 2.0,
+    "w_max": 0.3
+   }
+  },
+  "ctx": {
+   "method": "ca3_ctx",
+   "hp": {
+    "alpha": 0.0,
+    "beta": 1.0,
+    "gamma": 0.5,
+    "tau": 2.0,
+    "w_max": 0.3,
+    "rho": 1.0,
+    "smooth": 1.0
+   }
+  },
+  "nocap": {
+   "method": "ca3_v4",
+   "hp": {
+    "alpha": 0.0,
+    "beta": 1.0,
+    "gamma": 0.5,
+    "tau": 2.0,
+    "w_max": 1.0
+   }
+  },
+  "uniform": {
+   "method": "ca3_v4",
+   "hp": {
+    "alpha": 0.0,
+    "beta": 1.0,
+    "gamma": 0.5,
+    "tau": 100.0,
+    "w_max": 0.3
+   }
+  }
+ }
+}

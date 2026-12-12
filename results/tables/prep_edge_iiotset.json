@@ -1,0 +1,139 @@
+{
+ "raw_rows": 157800,
+ "raw_class_counts": {
+  "Normal": 24301,
+  "DDoS_UDP": 14498,
+  "DDoS_ICMP": 14090,
+  "Ransomware": 10925,
+  "DDoS_HTTP": 10561,
+  "SQL_injection": 10311,
+  "Uploading": 10269,
+  "DDoS_TCP": 10247,
+  "Backdoor": 10195,
+  "Vulnerability_scanner": 10076,
+  "Port_Scanning": 10071,
+  "XSS": 10052,
+  "Password": 9989,
+  "MITM": 1214,
+  "Fingerprinting": 1001
+ },
+ "after_drop_classes": 156586,
+ "dropped_classes": [
+  "MITM"
+ ],
+ "repaired_rows": 14498,
+ "repaired_valid_endpoint_share": 1.0,
+ "after_exact_dedup": 156586,
+ "clean_class_counts": {
+  "Normal": 24301,
+  "DDoS_UDP": 14498,
+  "DDoS_ICMP": 14090,
+  "Ransomware": 10925,
+  "DDoS_HTTP": 10561,
+  "SQL_injection": 10311,
+  "Uploading": 10269,
+  "DDoS_TCP": 10247,
+  "Backdoor": 10195,
+  "Vulnerability_scanner": 10076,
+  "Port_Scanning": 10071,
+  "XSS": 10052,
+  "Password": 9989,
+  "Fingerprinting": 1001
+ },
+ "seen_vector_share": {
+  "val": 0.9362,
+  "test": 0.9364
+ },
+ "split_seed": 0,
+ "n_features": 53,
+ "split_rows": [
+  109602,
+  23493,
+  23491
+ ],
+ "split_class_counts": {
+  "train": {
+   "Normal": 17011,
+   "DDoS_UDP": 10148,
+   "DDoS_ICMP": 9862,
+   "DDoS_HTTP": 7393,
+   "DDoS_TCP": 7173,
+   "Ransomware": 7647,
+   "SQL_injection": 7217,
+   "Uploading": 7187,
+   "Backdoor": 7136,
+   "Vulnerability_scanner": 7052,
+   "Port_Scanning": 7049,
+   "XSS": 7036,
+   "Password": 6991,
+   "Fingerprinting": 700
+  },
+  "val": {
+   "Normal": 3645,
+   "DDoS_UDP": 2175,
+   "DDoS_ICMP": 2114,
+   "DDoS_HTTP": 1584,
+   "DDoS_TCP": 1537,
+   "Ransomware": 1639,
+   "SQL_injection": 1547,
+   "Uploading": 1541,
+   "Backdoor": 1530,
+   "Vulnerability_scanner": 1512,
+   "Port_Scanning": 1511,
+   "XSS": 1508,
+   "Password": 1499,
+   "Fingerprinting": 151
+  },
+  "test": {
+   "Normal": 3645,
+   "DDoS_UDP": 2175,
+   "DDoS_ICMP": 2114,
+   "DDoS_HTTP": 1584,
+   "DDoS_TCP": 1537,
+   "Ransomware": 1639,
+   "SQL_injection": 1547,
+   "Uploading": 1541,
+   "Backdoor": 1529,
+   "Vulnerability_scanner": 1512,
+   "Port_Scanning": 1511,
+   "XSS": 1508,
+   "Password": 1499,
+   "Fingerprinting": 150
+  }
+ },
+ "dropped_constant": [
+  "icmp.unused",
+  "http.tls_port",
+  "dns.qry.type",
+  "dns.retransmit_request_in",
+  "mqtt.conack.flags",
+  "mqtt.msg_decoded_as",
+  "mqtt.protoname",
+  "mbtcp.len",
+  "mbtcp.unit_id",
+  "tcp.payload__special",
+  "tcp.options__special",
+  "dns.qry.name__special",
+  "mqtt.msg__special",
+  "mqtt.topic__special"
+ ],
+ "dropped_high_cardinality": {},
+ "cat_cols": [
+  "http.request.method",
+  "http.request.version"
+ ],
+ "text_len_cols": [
+  "http.file_data",
+  "http.request.uri.query",
+  "http.request.full_uri",
+  "http.referer",
+  "tcp.payload",
+  "tcp.options",
+  "dns.qry.name",
+  "mqtt.msg",
+  "mqtt.topic"
+ ],
+ "secs": 9.1,
+ "source_file": "ML-EdgeIIoT-dataset.csv",
+ "cap_per_class": null
+}

@@ -1,0 +1,21 @@
+# Exact top-level versions verified together on the laptop venv (Python 3.14.7, 2026-10-15; `pip freeze`).
+# Used by the 3.14 CI job. torch is NOT listed: install the CPU wheel first, e.g.
+#   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+# Transitive dependencies are resolved by pip at install time (a full freeze would include Windows-only packages).
+numpy==2.5.4
+pandas==3.0.6
+pyarrow==26.0.0
+scikit-learn==1.9.1
+scipy==1.18.1
+PyYAML==6.0.3
+tqdm==4.70.1
+matplotlib==3.11.2
+pytest==9.1.1
+torch-geometric==2.8.1
+flwr==1.39.0
+dp-accounting==0.6.0
+lightgbm==4.7.0
+streamlit==1.66.0
+fastapi==0.138.2
+uvicorn==0.49.0
+httpx==0.28.1

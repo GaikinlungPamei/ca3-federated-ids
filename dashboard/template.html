@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IoT FL-IDS · Results dashboard</title>
+<!-- Built by dashboard/build_dashboard.py from the journal run logs. Offline: no external scripts, fonts or images. -->
+<style>
+:root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --raised: #222222; --ink: #efefef; --ink2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --accent: #338ced;
+  --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.top { position: sticky; top: 0; z-index: 20; background: rgba(11,11,11,0.94); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border); }
+.top-in { max-width: 1440px; margin: 0 auto; padding: 12px 20px 0; display: flex; flex-wrap: wrap; align-items: flex-end;
+  gap: 8px 24px; }
+.brand { flex: 1 1 auto; }
+.brand .kicker { color: var(--ink2); font-size: 12px; }
+.brand h1 { margin: 2px 0 4px; font-size: 20px; font-weight: 600; letter-spacing: 0.1px; }
+.tabs { display: flex; gap: 4px; flex-basis: 100%; order: 3; flex-wrap: wrap; margin-left: -12px; }
+.tabs button { background: none; border: 0; color: var(--ink2); font: inherit; padding: 10px 12px 11px; cursor: pointer;
+  border-bottom: 2px solid transparent; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tabs button:focus-visible, select:focus-visible, .tbtn:focus-visible, input:focus-visible { outline: 2px solid var(--accent);
+  outline-offset: 2px; }
+.badge { color: var(--ink2); font-size: 12px; padding-bottom: 12px; align-self: flex-end; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 16px 20px; }
+.intro { color: var(--ink2); margin: 0 0 14px; max-width: 980px; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.span-12 { grid-column: span 12; } .span-8 { grid-column: span 8; } .span-7 { grid-column: span 7; }
+.span-6 { grid-column: span 6; } .span-5 { grid-column: span 5; } .span-4 { grid-column: span 4; }
+.span-3 { grid-column: span 3; } .span-2 { grid-column: span 2; }
+@media (max-width: 1000px) { .span-8, .span-7, .span-6, .span-5, .span-4 { grid-column: span 12; }
+  .span-3, .span-2 { grid-column: span 6; } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px 12px;
+  min-width: 0; }
+.card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
+.card h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.card .sub { color: var(--ink2); font-size: 12px; margin-top: 2px; }
+.card .src { color: #7a7a7a; font-size: 11px; margin-top: 8px; }
+.tbtn { background: var(--raised); color: var(--ink2); border: 1px solid var(--border); border-radius: 6px; font: inherit;
+  font-size: 12px; padding: 3px 9px; cursor: pointer; white-space: nowrap; }
+.tbtn:hover { color: var(--ink); }
+.tile .lab { color: var(--ink2); font-size: 12px; }
+.tile .val { font-size: 30px; font-weight: 600; line-height: 1.15; margin-top: 4px; }
+.tile .det { color: var(--ink2); font-size: 12px; margin-top: 4px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin: 0 0 14px; padding: 12px 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.flt { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink2); }
+select { background: var(--raised); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; font: inherit;
+  padding: 6px 8px; min-width: 120px; }
+input[type=range] { width: 220px; accent-color: var(--accent); }
+.flt .rv { color: var(--ink); font-variant-numeric: tabular-nums; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; color: var(--ink2); font-weight: 500; font-size: 12px; padding: 6px 8px;
+  border-bottom: 1px solid var(--axis); white-space: nowrap; }
+td { padding: 6px 8px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; vertical-align: top; }
+.tscroll { overflow-x: auto; max-height: 520px; overflow-y: auto; }
+.num { text-align: right; }
+.key { display: inline-block; width: 14px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink2); margin: 0 0 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.status i { font-style: normal; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%;
+  font-size: 11px; font-weight: 700; color: #0b0b0b; }
+.note { color: var(--ink2); font-size: 12px; }
+.empty { color: var(--ink2); padding: 28px 8px; text-align: center; border: 1px dashed var(--grid); border-radius: 8px; }
+.prose p { margin: 0 0 8px; max-width: 76ch; }
+.prose b { font-weight: 600; }
+dl.gloss { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
+dl.gloss dt { color: var(--ink); font-weight: 600; } dl.gloss dd { margin: 0; color: var(--ink2); }
+svg text { fill: var(--ink2); font-size: 11px; }
+svg .tick { font-variant-numeric: tabular-nums; }
+svg .axlab { fill: var(--ink2); font-size: 11px; }
+svg .endlab { fill: var(--ink); font-size: 11px; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
+svg .cross { stroke: #8a8a8a; stroke-width: 1; }
+svg .markline { stroke: #6a6a6a; stroke-width: 1; }
+svg .ref { stroke: var(--axis); stroke-width: 1; }
+svg .refm { stroke: var(--warn); stroke-width: 1; stroke-dasharray: 4 3; }
+svg .cell:hover, svg .cell:focus { stroke: #ffffff; stroke-width: 1.5; outline: none; }
+svg .celltext { font-size: 10.5px; pointer-events: none; font-variant-numeric: tabular-nums; }
+#tip { position: fixed; z-index: 50; pointer-events: none; display: none; max-width: 320px; background: #262626;
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+#tip .tt-title { color: var(--ink2); margin-bottom: 4px; }
+#tip .tt-row { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+#tip .tt-row b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+#tip .tt-row span { color: var(--ink2); }
+.foot { color: #7a7a7a; font-size: 12px; border-top: 1px solid var(--border); margin-top: 18px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand">
+    <div class="kicker">Context-aware federated graph learning for privacy-preserving IoT intrusion detection</div>
+    <h1>Results dashboard</h1>
+  </div>
+  <div class="badge" id="badge"></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Dashboard sections"></nav>
+</div></header>
+<main class="wrap" id="main"></main>
+<footer class="wrap foot" id="foot"></footer>
+<div id="tip" role="tooltip"></div>
+<script>const DATA = /*__DATA__*/null;</script>
+<script>
+'use strict';
+/* ---------- data access ---------- */
+const D = DATA;
+const STYLE = {                       // dark-mode steps, validated with the dataviz palette checker on #191919
+  fedavg_n: { color: '#c4c4c4', dash: '6 4' }, ca3_v5: { color: '#338ced' }, ca3_v4: { color: '#e76624' },
+  normclip: { color: '#00a888' }, ca3_v6: { color: '#d28e05' }, multikrum: { color: '#e24d8b' },
+  median: { color: '#0aac23' }, trimmed: { color: '#9887ef' }, fedprox: { color: '#eb6263' } };
+const CRIT = '#dc3c3d', GOOD = '#0aac23', WARN = '#fbb315';
+const LABEL = Object.fromEntries(D.meta.rules.map(r => [r.key, r.label]));
+const ORDER = D.meta.rules.map(r => r.key);
+const SETS = D.meta.settings;
+const SLABEL = Object.fromEntries(SETS.map(s => [s.key, s.label]));
+const CLEAN = SETS.filter(s => s.clean).map(s => s.key);
+const SUM = D.summary;
+const RUNS = new Map(D.runs.map(r => [`${r.s}|${r.k}|${r.r}|${r.seed}`, r]));
+const run = (s, k, r, seed) => RUNS.get(`${s}|${k}|${r}|${seed}`);
+const rulesIn = (s, k) => ORDER.filter(r => SUM[s] && SUM[s][k] && SUM[s][k][r]);
+const seedsIn = (s, k, r) => D.runs.filter(x => x.s == s && x.k === k && x.r === r).map(x => x.seed);
+const cls = k => D.meta.classes[k[0]];
+const studyName = s => `Study ${s} (${s == 1 ? 'CA3-v5' : 'CA3-v6'})`;
+const files = s => Object.keys(D.meta.files).filter(f => f.startsWith(s == 1 ? 'fl_v5' : 'fl_v6')).join(', ');
+
+/* ---------- small helpers ---------- */
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+const NS = 'http://www.w3.org/2000/svg';
+function s(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
+  if (parent) parent.append(e);
+  return e;
+}
+function st(parent, x, y, str, attrs = {}) { const t = s('text', { x, y, ...attrs }, parent); t.textContent = str; return t; }
+const f3 = x => (x == null ? '–' : x.toFixed(3));
+const f2 = x => (x == null ? '–' : x.toFixed(2));
+const neg = x => x < 0 || Object.is(x, -0);
+const sg = x => (x == null ? '–' : (neg(x) ? '−' : '+') + Math.abs(x).toFixed(3));
+const ci = d => (d && d.lo != null ? `[${sg(d.lo)}, ${sg(d.hi)}]` : '–');
+const int = x => (x == null ? '–' : Math.round(x).toLocaleString('en-US'));
+const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null; };
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+function svgBox(body, W, H, label) {
+  return s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': label || '' }, body);
+}
+function niceTicks(lo, hi, n = 5) {
+  const raw = (hi - lo) / n || 1, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+  const out = []; for (let t = Math.floor(lo / step) * step; t <= hi + step * 1e-6; t += step) out.push(+t.toFixed(10));
+  if (out[out.length - 1] < hi - 1e-12) out.push(+(out[out.length - 1] + step).toFixed(10));
+  out.step = step; return out;
+}
+const tickFmt = step => t => t.toFixed(Math.max(0, -Math.floor(Math.log10(step) + 1e-9))).replace(/^-/, '−').replace(/^−(0\.?0*)$/, '$1');
+const SEQ = ['#0e3d7e', '#1757ac', '#2370cd', '#338ced', '#6aabf1', '#9dc8f7', '#cce3fd'];   // blue ramp, low -> high
+function seq(t) {
+  t = Math.max(0, Math.min(1, t)); const x = t * (SEQ.length - 1), i = Math.min(SEQ.length - 2, Math.floor(x)), u = x - i;
+  const a = SEQ[i], b = SEQ[i + 1], c = j => Math.round(parseInt(a.slice(j, j + 2), 16) * (1 - u) + parseInt(b.slice(j, j + 2), 16) * u);
+  return `rgb(${c(1)},${c(3)},${c(5)})`;
+}
+const seqInk = t => (t > 0.55 ? '#0b0b0b' : '#efefef');
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById('tip');
+function showTip(ev, title, rows) {
+  tip.replaceChildren();
+  if (title) tip.append(h('div', { class: 'tt-title', text: title }));
+  for (const r of rows) {
+    const row = h('div', { class: 'tt-row' });
+    if (r.color) { const k = s('svg', { width: 14, height: 8 }); s('line', { x1: 0, y1: 4, x2: 14, y2: 4, stroke: r.color,
+      'stroke-width': 2, 'stroke-dasharray': r.dash || null }, k); row.append(k); }
+    row.append(h('b', { text: r.value }));
+    if (r.label) row.append(h('span', { text: r.label }));
+    tip.append(row);
+  }
+  tip.style.display = 'block'; moveTip(ev);
+}
+function moveTip(ev) {
+  const pad = 14, r = tip.getBoundingClientRect();
+  let x = (ev.clientX ?? 0) + pad, y = (ev.clientY ?? 0) + pad;
+  if (ev.type === 'focus') { const b = ev.target.getBoundingClientRect(); x = b.right + 6; y = b.top; }
+  if (x + r.width > innerWidth - 8) x = Math.max(8, x - r.width - 2 * pad);
+  if (y + r.height > innerHeight - 8) y = Math.max(8, y - r.height - 2 * pad);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => { tip.style.display = 'none'; };
+function hover(el, fn) {                  // same tooltip on pointer and keyboard focus
+  el.addEventListener('pointermove', ev => { const [t, rows] = fn(); showTip(ev, t, rows); });
+  el.addEventListener('pointerleave', hideTip);
+  el.addEventListener('focus', ev => { const [t, rows] = fn(); showTip(ev, t, rows); });
+  el.addEventListener('blur', hideTip);
+}
+
+/* ---------- card with a table-view twin ---------- */
+function card(parent, { title, sub, source, span = 12 }) {
+  const el = h('section', { class: `card span-${span}` });
+  const head = h('div', { class: 'card-head' }, h('div', {}, h('h3', { text: title }), sub ? h('div', { class: 'sub', text: sub }) : null));
+  const body = h('div', { class: 'card-body' }), tbl = h('div', { class: 'card-table', hidden: true });
+  let spec = null;
+  const btn = h('button', { class: 'tbtn', type: 'button', text: 'Table', 'aria-pressed': 'false', hidden: true, onclick: () => {
+    const show = tbl.hidden; tbl.hidden = !show; body.hidden = show; btn.textContent = show ? 'Chart' : 'Table';
+    btn.setAttribute('aria-pressed', String(show)); if (show) draw(); } });
+  head.append(btn); el.append(head, body, tbl);
+  if (source) el.append(h('div', { class: 'src', text: 'Source: ' + source }));
+  parent.append(el);
+  function draw() {
+    tbl.replaceChildren(); if (!spec) return;
+    const t = h('table'), tr = h('tr');
+    spec.cols.forEach((c, i) => tr.append(h('th', { text: c, class: i ? 'num' : null })));
+    const tb = h('tbody');
+    spec.rows.forEach(r => { const row = h('tr'); r.forEach((v, i) => row.append(h('td', { text: typeof v === 'number' ? f3(v) : (v ?? '–'), class: i ? 'num' : null }))); tb.append(row); });
+    t.append(h('thead', {}, tr), tb); tbl.append(h('div', { class: 'tscroll' }, t));
+  }
+  return { el, body, note(n) { el.insertBefore(n, el.querySelector('.src')); }, table(cols, rows) { spec = { cols, rows }; btn.hidden = false; if (!tbl.hidden) draw(); } };
+}
+function legend(body, items) {
+  const L = h('div', { class: 'legend' });
+  for (const it of items) {
+    const sw = s('svg', { width: 16, height: 10 });
+    if (it.kind === 'dot') s('circle', { cx: 8, cy: 5, r: 4, fill: it.hollow ? 'none' : it.color, stroke: it.color, 'stroke-width': 1.5 }, sw);
+    else if (it.kind === 'rect') s('rect', { x: 2, y: 1, width: 12, height: 8, rx: 2, fill: it.color }, sw);
+    else s('line', { x1: 0, y1: 5, x2: 16, y2: 5, stroke: it.color, 'stroke-width': 2, 'stroke-dasharray': it.dash || null }, sw);
+    L.append(h('span', {}, sw, it.label));
+  }
+  body.append(L); return L;
+}
+function status(text) {
+  const t = text.toLowerCase();
+  const [c, i] = t.startsWith('not') || t === 'worse' || t.includes('below 0') ? (t.includes('below 0') || t === 'worse' ? [CRIT, '✕'] : [WARN, '?'])
+    : t.includes('margin failed') ? [CRIT, '✕'] : t.includes('inconclusive') ? [WARN, '?'] : [GOOD, '✓'];
+  return h('span', { class: 'status' }, h('i', { style: `background:${c}`, 'aria-hidden': 'true', text: i }), text);
+}
+
+/* ---------- charts ---------- */
+function lineChart(body, o) {
+  const main = o.series.filter(q => !q.faint);
+  if (main.length >= 2) legend(body, main.map(q => ({ label: q.label, color: q.color, dash: q.dash })).concat(o.legendExtra || []));
+  const W = Math.max(300, body.clientWidth), H = o.height || 240;
+  const m = { l: 48, r: o.endLabels ? 104 : 14, t: 10, b: 36 };
+  const svg = svgBox(body, W, H, o.aria);
+  const xs = o.x, X = v => m.l + (xs.length > 1 ? (v - xs[0]) / (xs[xs.length - 1] - xs[0]) : 0.5) * (W - m.l - m.r);
+  const all = o.series.flatMap(q => q.values).filter(v => v != null);
+  let lo = o.yMin ?? Math.min(...all), hi = o.yMax ?? Math.max(...all);
+  if (!(hi - lo > 1e-9)) { lo -= 0.05; hi += 0.05; }
+  const ticks = niceTicks(lo, hi, 5); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+  const Y = v => m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b), tf = tickFmt(ticks.step);
+  ticks.forEach(t => { s('line', { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), class: 'grid' }, svg); st(svg, m.l - 6, Y(t) + 4, tf(t), { class: 'tick', 'text-anchor': 'end' }); });
+  const every = Math.ceil(xs.length / 12);
+  xs.forEach((v, i) => { if (i % every === 0 || i === xs.length - 1) st(svg, X(v), H - m.b + 15, String(v), { class: 'tick', 'text-anchor': 'middle' }); });
+  s('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: 'axis' }, svg);
+  st(svg, (m.l + W - m.r) / 2, H - 4, o.xLabel || 'Round', { class: 'axlab', 'text-anchor': 'middle' });
+  if (o.yLabel) { const cy = m.t + (H - m.t - m.b) / 2; st(svg, 11, cy, o.yLabel, { class: 'axlab', 'text-anchor': 'middle', transform: `rotate(-90 11 ${cy})` }); }
+  if (o.mark != null) s('line', { x1: X(o.mark), x2: X(o.mark), y1: m.t, y2: H - m.b, class: 'markline' }, svg);
+  const path = vals => { let d = '', pen = false; vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(xs[i]).toFixed(1) + ',' + Y(v).toFixed(1); pen = true; }); return d; };
+  o.series.filter(q => q.faint).forEach(q => s('path', { d: path(q.values), fill: 'none', stroke: q.color, 'stroke-width': 1, 'stroke-opacity': 0.4 }, svg));
+  main.forEach(q => s('path', { d: path(q.values), fill: 'none', stroke: q.color, 'stroke-width': q.width || 2, 'stroke-dasharray': q.dash || null, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg));
+  if (o.endLabels) {
+    const lab = main.map(q => { let i = q.values.length - 1; while (i >= 0 && q.values[i] == null) i--; return i < 0 ? null : { q, y: Y(q.values[i]) }; })
+      .filter(Boolean).sort((a, b) => a.y - b.y);
+    for (let k = 1; k < lab.length; k++) if (lab[k].y - lab[k - 1].y < 13) lab[k].y = lab[k - 1].y + 13;
+    const over = lab.length ? lab[lab.length - 1].y - (H - m.b) : 0; if (over > 0) lab.forEach(a => { a.y -= over; });
+    lab.forEach(a => st(svg, W - m.r + 8, a.y + 4, a.q.label, { class: 'endlab' }));
+  }
+  const cross = s('line', { y1: m.t, y2: H - m.b, class: 'cross', visibility: 'hidden' }, svg);
+  const dots = main.map(q => s('circle', { r: 4, fill: q.color, stroke: '#191919', 'stroke-width': 2, visibility: 'hidden' }, svg));
+  const ov = s('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, svg);
+  const fmt = o.fmt || f3;
+  ov.addEventListener('pointermove', ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (W / r.width);
+    let i = Math.round((px - m.l) / (W - m.l - m.r) * (xs.length - 1)); i = Math.max(0, Math.min(xs.length - 1, i));
+    cross.setAttribute('x1', X(xs[i])); cross.setAttribute('x2', X(xs[i])); cross.setAttribute('visibility', 'visible');
+    main.forEach((q, j) => { const v = q.values[i]; if (v == null) dots[j].setAttribute('visibility', 'hidden');
+      else { dots[j].setAttribute('cx', X(xs[i])); dots[j].setAttribute('cy', Y(v)); dots[j].setAttribute('visibility', 'visible'); } });
+    const rows = main.map(q => ({ value: fmt(q.values[i]), label: q.label, color: q.color, dash: q.dash, v: q.values[i] ?? -Infinity })).sort((a, b) => b.v - a.v);
+    showTip(ev, `${o.xName || 'Round'} ${xs[i]}`, rows);
+  });
+  ov.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); hideTip(); });
+}
+
+function heatmap(body, o) {
+  const W = Math.max(320, body.clientWidth), lw = o.rowLabelW || 130, gh = o.groups ? 18 : 0, th = gh + (o.colLabelH || 34);
+  const nr = o.rows.length, nc = o.cols.length, cw = (W - lw - 2) / nc, ch = o.cellH || 26, H = th + nr * ch + 26;
+  const svg = svgBox(body, W, H, o.aria), vmin = o.vmin ?? 0, vmax = o.vmax ?? 1, fmt = o.fmt || f3;
+  if (o.groups) for (const g of o.groups) {
+    const x0 = lw + g.from * cw, x1 = lw + (g.to + 1) * cw;
+    st(svg, (x0 + x1) / 2, 12, g.label, { 'text-anchor': 'middle', style: 'fill:var(--ink)' });
+    s('line', { x1: x0 + 4, x2: x1 - 4, y1: 16, y2: 16, class: 'axis' }, svg);
+  }
+  o.cols.forEach((c, j) => {
+    const cx = lw + j * cw + cw / 2;
+    if (c.bottom != null && c.top) { st(svg, cx, gh + 14, c.top, { 'text-anchor': 'middle' }); st(svg, cx, gh + 28, c.bottom, { 'text-anchor': 'middle' }); }
+    else st(svg, cx, gh + 26, c.bottom ?? c.top, { 'text-anchor': 'middle' });
+  });
+  o.rows.forEach((r, i) => {
+    const y = th + i * ch;
+    if (r.flag) {
+      const t = st(svg, 0, y + ch / 2 + 4, r.label, { style: 'fill:var(--ink)' });
+      const bx = 6 + r.label.length * 6.6;
+      s('rect', { x: bx, y: y + ch / 2 - 8, width: 62, height: 16, rx: 8, fill: CRIT }, svg);
+      st(svg, bx + 31, y + ch / 2 + 4, '▲ attacker', { 'text-anchor': 'middle', style: 'fill:#ffffff;font-size:10px' });
+      void t;
+    } else st(svg, 0, y + ch / 2 + 4, r.label, { style: 'fill:var(--ink)' });
+    o.cols.forEach((c, j) => {
+      const v = o.values[i][j], x = lw + j * cw, t = v == null ? 0 : (v - vmin) / (vmax - vmin || 1);
+      const cell = s('rect', { x: x + 1, y: y + 1, width: Math.max(1, cw - 2), height: ch - 2, rx: 3, class: 'cell',
+        fill: v == null ? '#262626' : seq(t), tabindex: o.focusable ? 0 : null }, svg);
+      if (o.cellText !== false && v != null && cw >= 30) st(svg, x + cw / 2, y + ch / 2 + 4, (o.cellFmt || fmt)(v), { class: 'celltext', 'text-anchor': 'middle', style: `fill:${seqInk(t)}` });
+      if (o.tip) hover(cell, () => o.tip(i, j, v));
+    });
+  });
+  if (o.markCol != null) s('rect', { x: lw + o.markCol * cw + 0.5, y: th - 1, width: cw - 1, height: nr * ch + 2, rx: 4, fill: 'none', stroke: '#ffffff', 'stroke-width': 1.2 }, svg);
+  const ly = th + nr * ch + 10, lx = lw, lwid = Math.min(220, W - lw - 80);
+  const gid = 'g' + Math.random().toString(36).slice(2, 8), defs = s('defs', {}, svg), gr = s('linearGradient', { id: gid }, defs);
+  SEQ.forEach((c, i) => s('stop', { offset: `${(i / (SEQ.length - 1)) * 100}%`, 'stop-color': c }, gr));
+  s('rect', { x: lx, y: ly, width: lwid, height: 8, rx: 2, fill: `url(#${gid})` }, svg);
+  st(svg, lx - 6, ly + 8, fmt(vmin), { 'text-anchor': 'end', class: 'tick' }); st(svg, lx + lwid + 6, ly + 8, fmt(vmax) + (o.unit ? ' ' + o.unit : ''), { class: 'tick' });
+}
+
+function dotCI(body, o) {
+  const items = o.items, rh = o.rowH || 30, lw = o.labelW || 180, vw = 150;
+  const W = Math.max(340, body.clientWidth), H = items.length * rh + 44, m = { l: lw, r: vw, t: 6, b: 38 };
+  const svg = svgBox(body, W, H, o.aria);
+  const xsv = items.flatMap(d => [d.lo, d.hi, d.d]).concat((o.refs || []).map(r => r.x)).filter(v => v != null);
+  let lo = Math.min(...xsv), hi = Math.max(...xsv); const pad = (hi - lo) * 0.06 || 0.01; lo -= pad; hi += pad;
+  const ticks = niceTicks(lo, hi, Math.max(2, Math.floor((W - m.l - m.r) / 60))); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+  const X = v => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r), tf = tickFmt(ticks.step), base = m.t + items.length * rh;
+  ticks.forEach(t => { s('line', { x1: X(t), x2: X(t), y1: m.t, y2: base, class: 'grid' }, svg); st(svg, X(t), base + 15, (t > 0 ? '+' : '') + tf(t), { class: 'tick', 'text-anchor': 'middle' }); });
+  (o.refs || []).forEach(r => { s('line', { x1: X(r.x), x2: X(r.x), y1: m.t, y2: base, class: r.cls || 'ref' }, svg); });
+  st(svg, (m.l + W - m.r) / 2, H - 4, o.xLabel, { class: 'axlab', 'text-anchor': 'middle' });
+  items.forEach((d, i) => {
+    const y = m.t + i * rh + rh / 2;
+    st(svg, 0, y + 4, d.label, { style: 'fill:var(--ink)' });
+    if (d.d == null) { st(svg, m.l, y + 4, 'reference', { class: 'tick' }); return; }
+    if (d.lo != null) s('line', { x1: X(d.lo), x2: X(d.hi), y1: y, y2: y, stroke: d.color, 'stroke-width': 2, 'stroke-linecap': 'round' }, svg);
+    s('circle', { cx: X(d.d), cy: y, r: 5, fill: d.hollow ? '#191919' : d.color, stroke: d.hollow ? d.color : '#191919', 'stroke-width': 2 }, svg);
+    st(svg, W - m.r + 10, y + 4, `${sg(d.d)} ${ci(d)}`, { class: 'tick', style: 'fill:var(--ink)' });
+    const hit = s('rect', { x: 0, y: y - rh / 2, width: W, height: rh, fill: 'transparent', tabindex: 0 }, svg);
+    hover(hit, () => [d.label, [{ value: sg(d.d), label: 'mean difference', color: d.color }, { value: ci(d), label: '95% interval' },
+      ...(d.wins != null ? [{ value: `${d.wins} / ${d.losses}`, label: 'seeds better / worse' }] : []), { value: String(d.n ?? '–'), label: 'paired seeds' }]]);
+  });
+  if (o.refs && o.refs.length) legend(body, o.refs.filter(r => r.label).map(r => ({ label: r.label, color: r.cls === 'refm' ? WARN : '#474747', dash: r.cls === 'refm' ? '4 3' : null })));
+}
+
+function hbars(body, o) {
+  const items = o.items, rh = o.rowH || 26, lw = o.labelW || 150, W = Math.max(280, body.clientWidth), vw = 64;
+  const H = items.length * rh + (o.axis ? 30 : 6), svg = svgBox(body, W, H, o.aria);
+  const max = o.max ?? Math.max(...items.map(d => d.value ?? 0)), X = v => lw + (v / (max || 1)) * (W - lw - vw);
+  items.forEach((d, i) => {
+    const y = i * rh + 3, bh = rh - 8;
+    st(svg, 0, y + bh / 2 + 4, d.label, { style: 'fill:var(--ink)' });
+    if (d.value == null) return;
+    const w = Math.max(2, X(d.value) - lw);
+    s('path', { d: `M${lw},${y}h${w - 4}a4,4 0 0 1 4,4v${bh - 8}a4,4 0 0 1 -4,4h${-(w - 4)}z`, fill: d.color }, svg);
+    if (d.tick != null) s('line', { x1: X(d.tick), x2: X(d.tick), y1: y - 2, y2: y + bh + 2, stroke: '#ffffff', 'stroke-width': 2 }, svg);
+    st(svg, lw + w + 6, y + bh / 2 + 4, (o.fmt || f3)(d.value), { class: 'tick', style: 'fill:var(--ink)' });
+    const hit = s('rect', { x: 0, y: y - 3, width: W, height: rh, fill: 'transparent', tabindex: 0 }, svg);
+    hover(hit, () => [d.label, d.tipRows || [{ value: (o.fmt || f3)(d.value), label: o.what || '', color: d.color }]]);
+  });
+}
+
+function stripPlot(body, o) {
+  const rows = o.rows, rh = 30, lw = 150, W = Math.max(320, body.clientWidth), H = rows.length * rh + 40, m = { l: lw, r: 16 };
+  const svg = svgBox(body, W, H, o.aria);
+  const all = rows.flatMap(r => r.values.map(v => v.v)); let lo = Math.min(...all), hi = Math.max(...all);
+  if (!(hi - lo > 1e-9)) { lo -= 0.05; hi += 0.05; }
+  const ticks = niceTicks(lo, hi, 6); lo = ticks[0]; hi = ticks[ticks.length - 1];
+  const X = v => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r), base = rows.length * rh + 4, tf = tickFmt(ticks.step);
+  ticks.forEach(t => { s('line', { x1: X(t), x2: X(t), y1: 0, y2: base, class: 'grid' }, svg); st(svg, X(t), base + 15, tf(t), { class: 'tick', 'text-anchor': 'middle' }); });
+  st(svg, (m.l + W - m.r) / 2, H - 4, o.xLabel, { class: 'axlab', 'text-anchor': 'middle' });
+  rows.forEach((r, i) => {
+    const y = i * rh + rh / 2;
+    st(svg, 0, y + 4, r.label, { style: 'fill:var(--ink)' });
+    if (r.mean != null) s('line', { x1: X(r.mean), x2: X(r.mean), y1: y - 10, y2: y + 10, stroke: '#ffffff', 'stroke-width': 2 }, svg);
+    r.values.forEach((v, j) => {
+      const jit = ((j % 3) - 1) * 5;
+      const c = s('circle', { cx: X(v.v), cy: y + jit, r: 4.5, fill: r.color, stroke: '#191919', 'stroke-width': 2, tabindex: 0 }, svg);
+      const hit = s('circle', { cx: X(v.v), cy: y + jit, r: 10, fill: 'transparent' }, svg);
+      const f = () => [`${r.label} · seed ${v.seed}`, [{ value: f3(v.v), label: o.what, color: r.color }]];
+      hover(hit, f); hover(c, f);
+    });
+  });
+}
+
+function scatter(body, o) {
+  const W = Math.max(300, body.clientWidth), H = o.height || 260, m = { l: 56, r: 16, t: 10, b: 38 };
+  const svg = svgBox(body, W, H, o.aria), pts = o.points.filter(p => p.x > 0 && p.y > 0);
+  if (!pts.length) { body.append(h('div', { class: 'empty', text: 'No values for this round.' })); return; }
+  const lx = pts.map(p => Math.log10(p.x)), ly = pts.map(p => Math.log10(p.y));
+  const dom = a => { let lo = Math.min(...a), hi = Math.max(...a); const pad = Math.max(0.08, (hi - lo) * 0.08); return [lo - pad, hi + pad]; };
+  const [x0, x1] = dom(lx), [y0, y1] = dom(ly);
+  const X = v => m.l + (Math.log10(v) - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => m.t + (1 - (Math.log10(v) - y0) / (y1 - y0)) * (H - m.t - m.b);
+  const logTicks = (a, b) => { const out = []; for (let e = Math.floor(a); e <= Math.ceil(b); e++) for (const f of [1, 2, 5]) { const v = f * 10 ** e; if (Math.log10(v) >= a && Math.log10(v) <= b) out.push(v); } return out; };
+  const lab = v => (v >= 1000 ? (v / 1000) + 'k' : String(+v.toPrecision(3)));
+  logTicks(x0, x1).forEach(v => { s('line', { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, class: 'grid' }, svg); st(svg, X(v), H - m.b + 15, lab(v), { class: 'tick', 'text-anchor': 'middle' }); });
+  logTicks(y0, y1).forEach(v => { s('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: 'grid' }, svg); st(svg, m.l - 6, Y(v) + 4, lab(v), { class: 'tick', 'text-anchor': 'end' }); });
+  st(svg, (m.l + W - m.r) / 2, H - 4, o.xLabel, { class: 'axlab', 'text-anchor': 'middle' });
+  const cy = m.t + (H - m.t - m.b) / 2; st(svg, 12, cy, o.yLabel, { class: 'axlab', 'text-anchor': 'middle', transform: `rotate(-90 12 ${cy})` });
+  pts.forEach(p => {
+    if (p.flag) s('circle', { cx: X(p.x), cy: Y(p.y), r: 9, fill: 'none', stroke: CRIT, 'stroke-width': 2 }, svg);
+    s('circle', { cx: X(p.x), cy: Y(p.y), r: 5, fill: p.color, stroke: '#191919', 'stroke-width': 2 }, svg);
+    const hit = s('circle', { cx: X(p.x), cy: Y(p.y), r: 12, fill: 'transparent', tabindex: 0 }, svg);
+    hover(hit, () => [p.label, p.rows]);
+  });
+}
+
+/* ---------- filters ---------- */
+function selectBox(label, options, value, onchange) {
+  const sel = h('select', { 'aria-label': label, onchange: e => onchange(e.target.value) });
+  for (const o of options) sel.append(h('option', { value: o.value, text: o.label, selected: String(o.value) === String(value) }));
+  return h('label', { class: 'flt' }, h('span', { text: label }), sel);
+}
+const studyOpts = [{ value: 1, label: 'Study 1 · CA3-v5' }, { value: 2, label: 'Study 2 · CA3-v6' }];
+const setOpts = (only) => SETS.filter(x => !only || only.includes(x.key)).map(x => ({ value: x.key, label: x.label }));
+function filterRow(root, ...kids) { root.append(h('div', { class: 'filters', role: 'group', 'aria-label': 'Filters' }, ...kids)); }
+function colLabel(k) { const [a, b] = SLABEL[k].split(' · '); return { top: a === 'TON_IoT' ? 'TON_IoT' : 'Edge', bottom: b.replace('α = ', 'α ') }; }
+
+/* ---------- tab: overview ---------- */
+function renderOverview(root) {
+  root.append(h('p', { class: 'intro', text: 'Every number on this page comes from finished experiment runs: one run trains a graph neural network (GATv2) across 10 simulated IoT sites with one aggregation rule and one random seed. There is no live traffic and no network addresses; values were computed from the run logs and checked against the paper.' }));
+  const g = h('div', { class: 'grid' }); root.append(g);
+  const n1 = D.runs.filter(r => r.s == 1).length, n2 = D.runs.filter(r => r.s == 2).length;
+  const rules = st_ => new Set(D.runs.filter(r => r.s == st_).map(r => r.r)).size;
+  const seeds = (st_, clean) => new Set(D.runs.filter(r => r.s == st_ && CLEAN.includes(r.k) === clean).map(r => r.seed)).size;
+  const tile = (lab, val, det) => { const c = h('section', { class: 'card tile span-2' }, h('div', { class: 'lab', text: lab }), h('div', { class: 'val', text: val }), h('div', { class: 'det', text: det })); g.append(c); };
+  tile('Runs', D.meta.n_runs.toLocaleString('en-US'), `${n1} in Study 1 · ${n2} in Study 2`);
+  tile('Settings', String(SETS.length), `${CLEAN.length} clean · ${SETS.length - CLEAN.length} under attack`);
+  tile('Aggregation rules', String(ORDER.length), `${rules(1)} in Study 1 · ${rules(2)} in Study 2`);
+  tile('Sites per run', String(D.runs[0].ntrue.length), `${D.runs.find(r => r.mal.length).mal.length} of them malicious under attack`);
+  tile('Seeds per setting', `${seeds(1, true)} / ${seeds(1, false)}`, 'clean / under attack, fresh seeds in each study');
+  tile('Paper values matched', D.meta.checked ? String(D.meta.checked) : 'not run', D.meta.checked ? 'means, spreads and intervals equal the paper' : 'paper numbers not found at build');
+
+  const A = ['T.sign_flip', 'T.adaptive', 'E.sign_flip', 'E.adaptive'];
+  const c1 = card(g, { title: 'Under sign flipping and the adaptive attack', sub: 'Mean test macro-F1 over seeds, Study 1. The adaptive attacker was designed to pass CA3-v5\u2019s size test. 1.0 = every class detected perfectly.', source: files(1) + ' · test.macro_f1', span: 6 });
+  const items = []; A.forEach(k => ['fedavg_n', 'ca3_v5'].forEach(r => items.push({ label: `${SLABEL[k]} · ${LABEL[r]}`, value: SUM[1][k][r].mu, color: STYLE[r].color })));
+  legend(c1.body, ['fedavg_n', 'ca3_v5'].map(r => ({ label: LABEL[r], color: STYLE[r].color, kind: 'rect' })));
+  hbars(c1.body, { items, max: 1, labelW: 230, what: 'mean test macro-F1' });
+  c1.table(['Setting', 'FedAvg', 'CA3-v5', 'Seeds'], A.map(k => [SLABEL[k], SUM[1][k].fedavg_n.mu, SUM[1][k].ca3_v5.mu, String(SUM[1][k].ca3_v5.n)]));
+
+  const c2 = card(g, { title: 'Clean data: registered verdicts against FedAvg', sub: 'Difference in test macro-F1, paired by seed, with 95% interval; non-inferior means the interval stays above −0.02.', source: 'results/v5_stats.csv (P1), results/v6_stats.csv (S2), run logs', span: 6 });
+  const t = h('table'), hr = h('tr'); ['Setting', 'Study 1: CA3-v5 − FedAvg', 'Study 2: CA3-v6 − FedAvg'].forEach(x => hr.append(h('th', { text: x })));
+  const tb = h('tbody');
+  CLEAN.forEach(k => {
+    const d1 = SUM[1][k].ca3_v5.d, d2 = SUM[2][k].ca3_v6.d;
+    const cell = (d, v, extra) => h('td', {}, h('div', { text: `${sg(d.d)} ${ci(d)}` }), status(v), extra ? h('div', { class: 'note', text: extra }) : null);
+    tb.append(h('tr', {}, h('td', { text: SLABEL[k] }), cell(d1, D.verdicts[1][k], k === 'TN' ? 'Depends on the stopping round: see The swing.' : null), cell(d2, D.verdicts[2][k])));
+  });
+  t.append(h('thead', {}, hr), tb); c2.body.append(h('div', { class: 'tscroll' }, t));
+
+  const c3 = card(g, { title: 'Round-to-round swing on the natural split', sub: 'Study 2, mean |change| of validation macro-F1 between successive rounds from round 11 on. Lower = steadier training.', source: files(2) + ' · hist[].val_macro_f1', span: 6 });
+  const sw = rulesIn(2, 'TN').map(r => ({ label: LABEL[r], value: SUM[2].TN[r].sw, color: STYLE[r].color }));
+  hbars(c3.body, { items: sw, what: 'mean swing' });
+  c3.table(['Rule', 'Swing'], sw.map(x => [x.label, x.value]));
+
+  const c4 = card(g, { title: 'What the terms mean', span: 6 });
+  const gl = h('dl', { class: 'gloss' });
+  [['Macro-F1', 'F1 score averaged over the attack classes and normal traffic, each class counting equally.'],
+   ['Benign FPR', 'Share of normal test records wrongly flagged as an attack.'],
+   ['Aggregation weight', 'Share of the new global model taken from one site in one round; weights sum to 1.'],
+   ['α / natural split', 'Dirichlet α sets how uneven the label split is (0.1 = very uneven). The natural split partitions TON_IoT by source host.'],
+   ['Attacks', 'Two of ten sites are malicious. Scale: update × 10. Sign flip: update reversed × 10. Label flip: trains on random labels. Size lie: reports 10× its records. Adaptive: reports 10× its records and sends its update reversed and stretched by √10.'],
+   ['Interval', 'Paired 95% t interval over seeds, as in the paper.']]
+    .forEach(([a, b]) => gl.append(h('dt', { text: a }), h('dd', { text: b })));
+  c4.body.append(gl);
+
+  for (const sN of [1, 2]) {
+    const rs = ORDER.filter(r => SETS.some(x => SUM[sN][x.key] && SUM[sN][x.key][r])), got = (k, r) => SUM[sN][k] && SUM[sN][k][r];
+    const cols = SETS.map(x => colLabel(x.key));
+    cols.forEach((c, j) => { if (!SETS[j].clean) c.top = null; });
+    const cc = card(g, { title: `Mean test macro-F1 by rule and setting · ${studyName(sN)}`, sub: 'Brighter = higher. Hover a cell for the spread and the benign FPR.' + (rs.some(r => SETS.some(x => !got(x.key, r))) ? ' Empty cells: the rule was not run in that setting.' : ''), source: files(sN) + ' · test.macro_f1 (a run without a test result counts as 0)' });
+    heatmap(cc.body, { rows: rs.map(r => ({ label: LABEL[r] })), cols, values: rs.map(r => SETS.map(x => got(x.key, r) ? got(x.key, r).mu : null)),
+      groups: [{ label: 'Clean data', from: 0, to: 4 }, { label: 'Under attack · TON_IoT', from: 5, to: 9 }, { label: 'Under attack · Edge-IIoTset', from: 10, to: 14 }],
+      rowLabelW: 120, aria: `Heatmap of mean test macro-F1, ${studyName(sN)}`,
+      tip: (i, j) => { const e = got(SETS[j].key, rs[i]); if (!e) return [`${LABEL[rs[i]]} · ${SLABEL[SETS[j].key]}`, [{ value: '–', label: 'not run in this setting' }]]; return [`${LABEL[rs[i]]} · ${SLABEL[SETS[j].key]}`, [{ value: f3(e.mu), label: 'mean macro-F1' }, { value: f3(e.sd), label: 'standard deviation' }, { value: f3(e.fpr), label: 'mean benign FPR' }, { value: String(e.n), label: 'seeds' }]]; } });
+    cc.table(['Rule', ...SETS.map(x => SLABEL[x.key])], rs.map(r => [LABEL[r], ...SETS.map(x => got(x.key, r) ? got(x.key, r).mu : '–')]));
+  }
+}
+
+/* ---------- tab: run explorer ---------- */
+const ex = { s: 1, k: 'T.sign_flip', r: 'ca3_v5', seed: null, round: null };
+function renderExplorer(root) {
+  if (!rulesIn(ex.s, ex.k).includes(ex.r)) ex.r = 'ca3_v5';
+  const seeds = seedsIn(ex.s, ex.k, ex.r); if (!seeds.includes(+ex.seed)) ex.seed = seeds[0];
+  const R = run(ex.s, ex.k, ex.r, +ex.seed), F = run(ex.s, ex.k, 'fedavg_n', +ex.seed), nR = R.f1.length;
+  if (ex.round == null || ex.round > nR) ex.round = nR;
+  const rerender = () => render();
+  const slider = h('input', { type: 'range', min: 1, max: nR, value: ex.round, 'aria-label': 'Round' });
+  const rv = h('span', { class: 'rv', text: `round ${ex.round} of ${nR}` });
+  slider.addEventListener('input', e => { ex.round = +e.target.value; rv.textContent = `round ${ex.round} of ${nR}`; });
+  slider.addEventListener('change', rerender);
+  filterRow(root, selectBox('Study', studyOpts, ex.s, v => { ex.s = +v; ex.round = null; rerender(); }),
+    selectBox('Setting', setOpts(), ex.k, v => { ex.k = v; ex.round = null; rerender(); }),
+    selectBox('Rule', rulesIn(ex.s, ex.k).map(r => ({ value: r, label: LABEL[r] })), ex.r, v => { ex.r = v; rerender(); }),
+    selectBox('Seed', seeds.map(x => ({ value: x, label: String(x) })), ex.seed, v => { ex.seed = +v; ex.round = null; rerender(); }),
+    h('label', { class: 'flt' }, h('span', {}, 'Round for the size chart and markers: ', rv), slider));
+  root.append(h('p', { class: 'intro', text: `One training run, round by round. The rule is drawn in colour; FedAvg on the same seed (same data, same attackers) is the grey dashed reference.` }));
+  const g = h('div', { class: 'grid' }); root.append(g);
+  const x = range(1, nR), mal = new Set(R.mal), isF = ex.r === 'fedavg_n', sty = STYLE[ex.r];
+  const tile = (lab, val, det, span = 3) => g.append(h('section', { class: `card tile span-${span}` }, h('div', { class: 'lab', text: lab }), h('div', { class: 'val', text: val }), h('div', { class: 'det', text: det })));
+  tile('Test macro-F1', f3(R.tf1), isF ? 'final model, test set' : `FedAvg on this seed: ${f3(F.tf1)}`);
+  tile('Test benign FPR', f3(R.tfpr), isF ? 'normal records flagged as attack' : `FedAvg on this seed: ${f3(F.tfpr)}`);
+  tile('Malicious sites', R.mal.length ? R.mal.map(i => `Site ${i + 1}`).join(', ') : 'None', R.mal.length ? SLABEL[ex.k].split(' · ')[1] + ' attack' : 'clean setting');
+  tile(`Attackers' weight, round ${ex.round}`, R.mal.length ? f3(R.am[ex.round - 1]) : '–', R.mal.length ? (isF ? 'share of the global update' : `FedAvg: ${f3(F.am[ex.round - 1])}`) : 'no attackers in this setting');
+
+  const series = (key, lab) => [{ label: LABEL[ex.r], values: R[key], ...sty }, ...(isF ? [] : [{ label: 'FedAvg', values: F[key], ...STYLE.fedavg_n }])];
+  const c1 = card(g, { title: 'Validation macro-F1 per round', sub: 'Global model after each round, on the validation split.', source: `${files(ex.s)} · hist[].val_macro_f1`, span: 6 });
+  lineChart(c1.body, { x, series: series('f1'), yMin: 0, yMax: 1, yLabel: 'macro-F1', mark: ex.round, endLabels: true });
+  c1.table(['Round', LABEL[ex.r], ...(isF ? [] : ['FedAvg'])], x.map((r, i) => [String(r), R.f1[i], ...(isF ? [] : [F.f1[i]])]));
+  const c2 = card(g, { title: 'Validation benign FPR per round', sub: 'Share of normal validation records flagged as attack. Lower is better.', source: `${files(ex.s)} · hist[].val_benign_fpr`, span: 6 });
+  lineChart(c2.body, { x, series: series('fpr'), yMin: 0, yLabel: 'benign FPR', mark: ex.round, endLabels: true });
+  c2.table(['Round', LABEL[ex.r], ...(isF ? [] : ['FedAvg'])], x.map((r, i) => [String(r), R.fpr[i], ...(isF ? [] : [F.fpr[i]])]));
+
+  const c3 = card(g, { title: `Aggregation weight by site and round · ${LABEL[ex.r]}`, sub: 'Each cell is the share of the global update taken from that site. The outlined column is the selected round.', source: `${files(ex.s)} · hist[].weights, n_i, n_reported` });
+  const vmax = Math.max(...R.w.flat().filter(v => v != null));
+  heatmap(c3.body, { rows: R.ntrue.map((n, i) => ({ label: `Site ${i + 1} · ${int(n)} records`, flag: mal.has(i) })), cols: x.map(r => ({ top: String(r) })),
+    values: R.ntrue.map((_, i) => x.map((_, j) => R.w[j][i])), vmin: 0, vmax, cellFmt: f2, rowLabelW: 250, markCol: ex.round - 1, cellH: 24,
+    aria: 'Heatmap of aggregation weight by site and round',
+    tip: (i, j, v) => [`Site ${i + 1} · round ${j + 1}`, [{ value: f3(v), label: 'aggregation weight' }, { value: int(R.ntrue[i]), label: 'records held' },
+      { value: int(R.nrep[i]), label: 'records reported' }, ...(mal.has(i) ? [{ value: '▲', label: 'malicious site' }] : [])]] });
+  c3.table(['Site', ...x.map(String)], R.ntrue.map((_, i) => [`Site ${i + 1}${mal.has(i) ? ' (attacker)' : ''}`, ...x.map((_, j) => R.w[j][i])]));
+
+  const c4 = card(g, { title: "Attackers' total weight per round", sub: 'Sum of the weights given to the malicious sites. Lower is better.', source: `${files(ex.s)} · hist[].attacker_mass`, span: 6 });
+  if (R.mal.length) {
+    lineChart(c4.body, { x, series: series('am'), yMin: 0, yLabel: 'weight', mark: ex.round, endLabels: true });
+    c4.table(['Round', LABEL[ex.r], ...(isF ? [] : ['FedAvg'])], x.map((r, i) => [String(r), R.am[i], ...(isF ? [] : [F.am[i]])]));
+  } else c4.body.append(h('div', { class: 'empty', text: 'Clean setting: no site is malicious, so there is no attacker weight to show.' }));
+
+  const c5 = card(g, { title: `Update length against reported size · round ${ex.round}`, sub: 'Each dot is one site (log scales). Honest updates grow with the data a site holds; CA3-v5 and CA3-v6 judge each length against this trend.', source: `${files(ex.s)} · hist[].upd_norms, n_reported`, span: 6 });
+  const un = R.un[ex.round - 1];
+  scatter(c5.body, { xLabel: 'records reported by the site', yLabel: 'update length', aria: 'Scatter of update length against reported size',
+    points: R.nrep.map((n, i) => ({ x: n, y: un[i], flag: mal.has(i), color: mal.has(i) ? CRIT : '#c4c4c4', label: `Site ${i + 1}${mal.has(i) ? ' · malicious' : ''}`,
+      rows: [{ value: un[i] == null ? '–' : String(un[i]), label: 'update length' }, { value: int(n), label: 'records reported' }, { value: int(R.ntrue[i]), label: 'records held' }, { value: f3(R.w[ex.round - 1][i]), label: 'weight this round' }] })) });
+  legend(c5.body, [{ label: 'honest site', color: '#c4c4c4', kind: 'dot' }, { label: 'malicious site (ringed)', color: CRIT, kind: 'dot' }]);
+  c5.table(['Site', 'Records reported', 'Records held', 'Update length', 'Weight'], R.nrep.map((n, i) => [`Site ${i + 1}${mal.has(i) ? ' (attacker)' : ''}`, int(n), int(R.ntrue[i]), un[i] == null ? '–' : String(un[i]), R.w[ex.round - 1][i]]));
+
+  const c6 = card(g, { title: 'Records per site: reported and held', sub: 'Bar = records the site reported to the server; white tick = records it really holds. A size-lying attacker reports 10 times its records.', source: `${files(ex.s)} · n_reported, n_i`, span: 12 });
+  hbars(c6.body, { items: R.nrep.map((n, i) => ({ label: `Site ${i + 1}${mal.has(i) ? ' ▲ malicious' : ''}`, value: n, tick: R.ntrue[i], color: mal.has(i) ? CRIT : '#5a5a5a',
+    tipRows: [{ value: int(n), label: 'records reported' }, { value: int(R.ntrue[i]), label: 'records held' }] })), fmt: int, labelW: 170 });
+  c6.table(['Site', 'Reported', 'Held'], R.nrep.map((n, i) => [`Site ${i + 1}${mal.has(i) ? ' (attacker)' : ''}`, int(n), int(R.ntrue[i])]));
+}
+
+/* ---------- tab: rules side by side ---------- */
+const ru = { s: 1, k: 'TN' };
+function renderRules(root) {
+  const rerender = () => render();
+  filterRow(root, selectBox('Study', studyOpts, ru.s, v => { ru.s = +v; rerender(); }), selectBox('Setting', setOpts(), ru.k, v => { ru.k = v; rerender(); }));
+  root.append(h('p', { class: 'intro', text: 'Every rule against FedAvg on the same seeds. A dot right of zero means the rule scored higher; the bar is the 95% interval of the paired difference.' }));
+  const g = h('div', { class: 'grid' }); root.append(g);
+  const rs = rulesIn(ru.s, ru.k), S = SUM[ru.s][ru.k];
+  const c1 = card(g, { title: `Difference to FedAvg in test macro-F1 · ${SLABEL[ru.k]}`, sub: studyName(ru.s) + '. Paired by seed; the dashed line is the −0.02 margin used in the registered tests.', source: `${files(ru.s)} · test.macro_f1`, span: 7 });
+  dotCI(c1.body, { items: rs.filter(r => r !== 'fedavg_n').map(r => ({ label: LABEL[r], color: STYLE[r].color, ...S[r].d })),
+    refs: [{ x: 0, label: 'no difference' }, { x: -0.02, label: '−0.02 margin', cls: 'refm' }], xLabel: 'rule − FedAvg, test macro-F1', aria: 'Differences to FedAvg with intervals' });
+  if (ru.k === 'TN' && rs.includes('ca3_v5')) c1.note(h('p', { class: 'note' }, h('span', { class: 'status' }, h('i', { style: `background:${WARN}`, 'aria-hidden': 'true', text: '!' })), ' On this split CA3-v5 alternates between good and poor rounds, so its test result depends on the round training stopped after. See The swing before reading its difference.'));
+  c1.table(['Rule', 'Difference', '95% interval', 'Better / worse seeds'], rs.filter(r => r !== 'fedavg_n').map(r => [LABEL[r], sg(S[r].d.d), ci(S[r].d), `${S[r].d.wins} / ${S[r].d.losses}`]));
+  const c2 = card(g, { title: 'Means over seeds', sub: 'Test set, final model.', source: `${files(ru.s)} · test.macro_f1, test.benign_fpr`, span: 5 });
+  const t = h('table'), hr = h('tr'); ['Rule', 'Macro-F1', 'SD', 'Benign FPR', 'Seeds'].forEach((c, i) => hr.append(h('th', { text: c, class: i ? 'num' : null })));
+  const tb = h('tbody');
+  rs.forEach(r => tb.append(h('tr', {}, h('td', {}, h('span', { class: 'key', style: `border-top-color:${STYLE[r].color};border-top-style:${STYLE[r].dash ? 'dashed' : 'solid'}` }), LABEL[r]),
+    h('td', { class: 'num', text: f3(S[r].mu) }), h('td', { class: 'num', text: f3(S[r].sd) }), h('td', { class: 'num', text: f3(S[r].fpr) }), h('td', { class: 'num', text: String(S[r].n) }))));
+  t.append(h('thead', {}, hr), tb); c2.body.append(h('div', { class: 'tscroll' }, t));
+  const c3 = card(g, { title: "Each seed's test macro-F1", sub: 'One dot per seed; the white tick is the mean. Spread shows how much the result depends on the seed.', source: `${files(ru.s)} · test.macro_f1` });
+  stripPlot(c3.body, { rows: rs.map(r => ({ label: LABEL[r], color: STYLE[r].color, mean: S[r].mu, values: D.runs.filter(q => q.s == ru.s && q.k === ru.k && q.r === r).map(q => ({ v: q.tf1, seed: q.seed })) })), xLabel: 'test macro-F1', what: 'test macro-F1', aria: 'Test macro-F1 per seed and rule' });
+  c3.table(['Rule', ...seedsIn(ru.s, ru.k, 'fedavg_n').map(String)], rs.map(r => [LABEL[r], ...seedsIn(ru.s, ru.k, 'fedavg_n').map(sd => (run(ru.s, ru.k, r, sd) || {}).tf1)]));
+}
+
+/* ---------- tab: the swing ---------- */
+const sw = { s: 2, k: 'TN', seeds: 'ca3_v5' };
+function renderSwing(root) {
+  const rerender = () => render();
+  const rs = rulesIn(sw.s, sw.k).filter(r => ['fedavg_n', 'normclip', 'ca3_v4', 'ca3_v5', 'ca3_v6'].includes(r));
+  if (sw.seeds !== 'none' && !rs.includes(sw.seeds)) sw.seeds = 'ca3_v5';
+  filterRow(root, selectBox('Study', studyOpts, sw.s, v => { sw.s = +v; rerender(); }), selectBox('Setting (clean data)', setOpts(CLEAN), sw.k, v => { sw.k = v; rerender(); }),
+    selectBox('Draw each seed of', [{ value: 'none', label: 'no rule' }, ...rs.map(r => ({ value: r, label: LABEL[r] }))], sw.seeds, v => { sw.seeds = v; rerender(); }));
+  const g = h('div', { class: 'grid' }); root.append(g);
+  const pr = card(g, { title: 'What this tab shows', span: 12 });
+  pr.body.append(h('div', { class: 'prose' },
+    h('p', { text: 'On the natural split of TON_IoT, CA3-v5 alternated between a good and a poor global model from one round to the next. Its final test score therefore depends on whether training stopped after an even or an odd round: Study 1 stopped every run after round 20.' }),
+    h('p', { text: 'Study 2 used fresh seeds and stopped half of them after round 19 to measure this. It also tested CA3-v6, which averages each site’s divergence score over rounds (memory weight 0.5). The even/odd alternation disappeared, but clean accuracy did not recover.' })));
+  const S = SUM[sw.s][sw.k], n = Math.min(...rs.map(r => S[r].cf1.length)), x = range(1, n);
+  const faint = sw.seeds === 'none' ? [] : D.runs.filter(q => q.s == sw.s && q.k === sw.k && q.r === sw.seeds).map(q => ({ label: `seed ${q.seed}`, values: q.f1.slice(0, n), color: STYLE[sw.seeds].color, faint: true }));
+  const c1 = card(g, { title: `Validation macro-F1 per round, mean over seeds · ${SLABEL[sw.k]}`, sub: `${studyName(sw.s)}. Rounds that every run reached (1–${n}).` + (faint.length ? ` Thin lines: each seed of ${LABEL[sw.seeds]}.` : ''), source: `${files(sw.s)} · hist[].val_macro_f1`, span: 7 });
+  lineChart(c1.body, { x, series: [...faint, ...rs.map(r => ({ label: LABEL[r], values: S[r].cf1.slice(0, n), ...STYLE[r] }))], yMin: 0, yMax: 1, yLabel: 'macro-F1', endLabels: true, height: 280 });
+  c1.table(['Round', ...rs.map(r => LABEL[r])], x.map((r, i) => [String(r), ...rs.map(q => S[q].cf1[i])]));
+  const big = rs;
+  const c2 = card(g, { title: 'Weight of the site with the most records', sub: 'Mean over seeds. For FedAvg this equals the site’s share of all records.', source: `${files(sw.s)} · hist[].weights, n_i`, span: 5 });
+  lineChart(c2.body, { x, series: big.map(r => ({ label: LABEL[r], values: S[r].cbig.slice(0, n), ...STYLE[r] })), yMin: 0, yLabel: 'weight', endLabels: true, height: 280 });
+  c2.table(['Round', ...big.map(r => LABEL[r])], x.map((r, i) => [String(r), ...big.map(q => S[q].cbig[i])]));
+  const [p0, p1] = D.meta.parity;
+  const c3 = card(g, { title: `After even and after odd rounds · rounds ${p0}–${p1}`, sub: 'Mean validation macro-F1 pooled over seeds. A large gap means the model alternates.', source: `${files(sw.s)} · hist[].val_macro_f1`, span: 5 });
+  const items = []; rs.forEach(r => { items.push({ label: `${LABEL[r]} · even`, value: S[r].par && S[r].par.even, color: STYLE[r].color }); items.push({ label: `${LABEL[r]} · odd`, value: S[r].par && S[r].par.odd, color: STYLE[r].color + '88' }); });
+  hbars(c3.body, { items, max: 1, labelW: 170, what: 'mean validation macro-F1' });
+  c3.table(['Rule', 'After even rounds', 'After odd rounds'], rs.map(r => [LABEL[r], S[r].par && S[r].par.even, S[r].par && S[r].par.odd]));
+  const c4 = card(g, { title: 'Result against FedAvg by stopping round', sub: 'Test macro-F1 difference to FedAvg, paired by seed, split by the round training stopped after.', source: `${files(sw.s)} · test.macro_f1, config.rounds`, span: 7 });
+  const hv = rs.filter(r => S[r].halves);
+  if (hv.length) {
+    const it = []; hv.forEach(r => Object.entries(S[r].halves).forEach(([key, d]) => it.push({ label: `${LABEL[r]} · stopped after ${key.slice(1)}`, color: STYLE[r].color, hollow: +key.slice(1) % 2 === 1, ...d })));
+    dotCI(c4.body, { items: it, labelW: 190, refs: [{ x: 0, label: 'no difference' }], xLabel: 'rule − FedAvg, test macro-F1', aria: 'Differences by stopping round' });
+    legend(c4.body, [{ label: 'stopped after an even round', color: '#c4c4c4', kind: 'dot' }, { label: 'stopped after an odd round', color: '#c4c4c4', kind: 'dot', hollow: true }]);
+    c4.table(['Rule and stop', 'Difference', '95% interval', 'Seeds'], it.map(d => [d.label, sg(d.d), ci(d), String(d.n)]));
+  } else c4.body.append(h('div', { class: 'empty', text: 'Every run in this study stopped after the same round, so this split is not available. Study 2 has it.' }));
+}
+
+/* ---------- tab: attack classes ---------- */
+const cl = { s: 1, k: 'T.sign_flip' };
+function renderClasses(root) {
+  const rerender = () => render();
+  filterRow(root, selectBox('Study', studyOpts, cl.s, v => { cl.s = +v; rerender(); }), selectBox('Setting', setOpts(), cl.k, v => { cl.k = v; rerender(); }));
+  root.append(h('p', { class: 'intro', text: 'Recall of each traffic class: the share of that class’s test records the final model labelled correctly, averaged over seeds.' }));
+  const g = h('div', { class: 'grid' }); root.append(g);
+  const rs = rulesIn(cl.s, cl.k), C = cls(cl.k), S = SUM[cl.s][cl.k];
+  const c = card(g, { title: `Test recall by class and rule · ${SLABEL[cl.k]}`, sub: `${studyName(cl.s)}. Brighter = more of the class detected. Classes as named in the dataset.`, source: `${files(cl.s)} · test.recall (a run without a test result counts as 0)` });
+  heatmap(c.body, { rows: C.map(x => ({ label: x })), cols: rs.map(r => ({ top: LABEL[r] })), values: C.map((_, i) => rs.map(r => S[r].rec[i])), rowLabelW: 120, cellH: 26,
+    aria: 'Heatmap of recall by class and rule', tip: (i, j, v) => [`${C[i]} · ${LABEL[rs[j]]}`, [{ value: f3(v), label: 'mean recall' }, { value: String(S[rs[j]].n), label: 'seeds' }]] });
+  c.table(['Class', ...rs.map(r => LABEL[r])], C.map((x, i) => [x, ...rs.map(r => S[r].rec[i])]));
+}
+
+/* ---------- shell ---------- */
+const TABS = [{ id: 'overview', label: 'Overview', fn: renderOverview }, { id: 'explorer', label: 'Run explorer', fn: renderExplorer },
+  { id: 'rules', label: 'Rules side by side', fn: renderRules }, { id: 'swing', label: 'The swing', fn: renderSwing }, { id: 'classes', label: 'Attack classes', fn: renderClasses }];
+let current = (location.hash || '').slice(1); if (!TABS.some(t => t.id === current)) current = 'overview';
+const nav = document.getElementById('tabs'), main = document.getElementById('main');
+function render() {
+  const y = scrollY; hideTip();
+  nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === current)));
+  main.replaceChildren(); TABS.find(t => t.id === current).fn(main); scrollTo(0, y);
+}
+TABS.forEach(t => nav.append(h('button', { role: 'tab', type: 'button', 'data-id': t.id, text: t.label, onclick: () => { current = t.id; history.replaceState(null, '', '#' + t.id); render(); scrollTo(0, 0); } })));
+document.getElementById('badge').textContent = `${D.meta.n_runs.toLocaleString('en-US')} runs · offline · built from run logs`;
+document.getElementById('foot').textContent = `Built by dashboard/build_dashboard.py from results/${Object.keys(D.meta.files).join(', results/')}` +
+  (D.meta.checked ? `; ${D.meta.checked} values checked against the paper's numbers.` : '.') + ' No network traffic, addresses or live data: every figure comes from finished experiment runs.';
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS.some(x => x.id === t) && t !== current) { current = t; render(); scrollTo(0, 0); } });
+render();
+</script>
+</body>
+</html>

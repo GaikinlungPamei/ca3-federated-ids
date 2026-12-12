@@ -1,0 +1,16 @@
+# Verified 2026-10-13 against the raw file. Rows are PACKET records (tshark fields), not flows.
+name: edge_iiotset
+raw_dev: ../Dataset/archive (1)/Edge-IIoTset dataset/Selected dataset for ML and DL/ML-EdgeIIoT-dataset.csv
+raw_full: ../Dataset/archive (1)/Edge-IIoTset dataset/Selected dataset for ML and DL/DNN-EdgeIIoT-dataset.csv
+label_col: Attack_type
+classes: [Normal, DDoS_UDP, DDoS_ICMP, DDoS_HTTP, DDoS_TCP, Ransomware, SQL_injection, Uploading,
+          Backdoor, Vulnerability_scanner, Port_Scanning, XSS, Password, Fingerprinting]   # MITM dropped
+src_col: ip.src_host        # edges only, never a feature; non-IP packets carry '0' -> no host edge
+dst_col: ip.dst_host
+time_col: null              # frame.time lost its date and time-of-day = class block -> never used
+drop_cols: [frame.time, tcp.checksum, icmp.checksum, icmp.seq_le, udp.time_delta, dns.qry.name.len]   # last two: counter misplaced in DDoS_UDP rows
+drop_classes: [MITM]                       # unrepairable layout in ML, DNN and raw files
+text_len_cols: [http.file_data, http.request.uri.query, http.request.full_uri, http.referer, tcp.payload, tcp.options, dns.qry.name, mqtt.msg, mqtt.topic]   # length + special-char counts only; with presence flags: RF val macro-F1 0.629 vs 0.492
+presence_cols: [tcp.srcport, tcp.dstport, udp.port]   # protocol presence only, never the port value
+repair_shift_right_1: [DDoS_UDP]           # every DDoS_UDP row is shifted one column left
+notes: "IP-majority shortcut weak (pair acc 0.43); feature+label duplicates 13.8%; numeric-only tree macro-F1 0.58"

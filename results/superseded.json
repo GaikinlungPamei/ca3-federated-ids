@@ -1,0 +1,9 @@
+{
+ "_doc": "Result lines that stay in the append-only JSONL files but must NOT be used: produced by code with a known bug. Summaries and resume logic skip records matching every given field. Add entries; never delete.",
+ "entries": [
+  {"file": "central_gat.jsonl", "dataset": "edge_iiotset", "git_commit": "9609a16",
+   "reason": "make_groups tail-merge bug (fixed in f220788): Edge-IIoTset train split has a 34-row tail, so one 512-row training group was dropped and another duplicated (~0.5% of train). Val/test unaffected. Re-run under the same suite with fixed code."},
+  {"file": "central_tabular.jsonl", "dataset": "edge_iiotset", "model": "mlp",
+   "reason": "same make_groups bug (graph-free MLP still uses groups as mini-batches). Replaced by central_tabular_fix.jsonl."}
+ ]
+}

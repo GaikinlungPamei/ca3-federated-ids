@@ -1,0 +1,16 @@
+# Verified 2026-10-13 against the raw file. Rows are Zeek connection records (flows). NO timestamp column.
+name: ton_iot
+raw_dev: ../Dataset/archive (2)/train_test_network.csv
+label_col: type
+classes: [normal, backdoor, ddos, dos, injection, password, ransomware, scanning, xss, mitm]
+src_col: src_ip
+dst_col: dst_ip
+time_col: null              # -> shuffled random groups for graphs; non-temporal split
+drop_cols: []               # src/data/leakage.py holds the shared deny-list (IPs, ports, free text)
+drop_classes: []
+text_len_cols: []            # validation check: no gain (RF val macro-F1 0.9520 with vs 0.9517 without) -> off
+presence_cols: []           # 'proto' is already a categorical feature
+repair_shift_right_1: []
+notes: "9.7% exact duplicates; 55.6% duplicate (features+label) -> split by feature-vector group. (src,dst) pair predicts 82% of labels -> kNN control + unseen-host check"
+# Unseen-host leakage check: source hosts held out entirely for TEST (every class still present in test).
+host_split_test: [192.168.1.31, 192.168.1.36, 192.168.1.37, 192.168.1.195, 192.168.1.180, 192.168.1.79, 172.17.0.7]

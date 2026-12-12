@@ -1,0 +1,13 @@
+[project]
+name = "iot-fl-ids"
+version = "0.1.0"
+description = "Context-aware federated graph learning for IoT intrusion detection"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "smoke: tiny end-to-end runs on synthetic data (pytest -m smoke)",
+    "slow: needs real processed data or > 60 s",
+]
